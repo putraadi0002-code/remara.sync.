@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>REMARA Sync — Campus Competition Hub & Team Matcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F4F6FB;
+      --surface: #FFFFFF;
+      --surface-2: #EEF2FA;
+      --text: #0F2557;
+      --muted: #5B6785;
+      --border: #DCE3F1;
+      --navy: #0F2557;
+      --navy-hover: #18367A;
+      --gold: #E6B52C;
+      --gold-hover: #D4A41F;
+      --mint: #14A89A;
+      --mint-bg: #E6F7F5;
+      --mint-tx: #0B6B62;
+      --sky-bg: #E7EEFF;
+      --sky-tx: #24408F;
+      --sun-bg: #FFF0C2;
+      --sun-tx: #6B4A00;
+      --danger: #DC2626;
+      --shadow: 0 8px 24px rgba(15, 37, 87, 0.06);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0B1120;
+      --surface: #131C31;
+      --surface-2: #1B2742;
+      --text: #EEF3FF;
+      --muted: #98A6C7;
+      --border: #243352;
+      --mint-bg: rgba(20, 168, 154, 0.16);
+      --mint-tx: #5EEAD4;
+      --sky-bg: rgba(59, 130, 246, 0.18);
+      --sky-tx: #93C5FD;
+      --sun-bg: rgba(230, 181, 44, 0.18);
+      --sun-tx: #FCD34D;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    button, input, select { font-family: inherit; }
+
+    /* ===== AUTH / LOGIN SCREEN ===== */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+    }
+
+    .auth-hero {
+      background: linear-gradient(145deg, #0B1B42 0%, #0F2557 55%, #17387E 100%);
+      color: #fff;
+      padding: 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-hero::after {
+      content: "";
+      position: absolute;
+      width: 420px;
+      height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 181, 44, 0.22), transparent 70%);
+      bottom: -120px;
+      right: -100px;
+      pointer-events: none;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--navy);
+      border: 1px solid rgba(255,255,255,0.16);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .logo-box svg { width: 28px; height: 28px; }
+
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; opacity: 0.78; }
+
+    .hero-copy h1 {
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.15;
+      font-weight: 800;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy h1 span { color: var(--gold); }
+    .hero-copy p { color: #CBD6F2; max-width: 46ch; font-size: 15px; margin-bottom: 28px; }
+
+    .hero-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .hl-card {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .hl-card b { display: block; font-size: 22px; color: var(--gold); }
+    .hl-card span { font-size: 12px; color: #D5E0FA; }
+
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+      background: var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-card h2 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .auth-card .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 22px; }
+
+    /* ===== MAIN APP SHELL ===== */
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+    .app-shell.active { display: flex; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+    }
+
+    .campus-pill {
+      margin: 14px 0 20px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .campus-pill span.dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--mint);
+    }
+
+    .nav-list { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.16s;
+    }
+    .nav-btn svg { width: 18px; height: 18px; flex: none; stroke-width: 2; }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--gold);
+      color: var(--navy);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Main Content Area */
+    .main-area {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 246, 251, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    [data-theme="dark"] .topbar { background: rgba(11, 17, 32, 0.85); }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      margin: 0;
+    }
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--navy); }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .avatar.lg { width: 64px; height: 64px; font-size: 24px; }
+    .user-chip-info { line-height: 1.2; text-align: left; }
+    .user-chip-info b { display: block; font-size: 12.5px; }
+    .user-chip-info span { font-size: 11px; color: var(--muted); }
+
+    /* Page Container */
+    .content {
+      padding: 28px;
+      max-width: 1140px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view { display: none; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .page-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+    .page-head p { color: var(--muted); font-size: 14px; margin-top: 2px; }
+
+    /* Cards & Grids */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-card.navy { background: var(--navy); color: #fff; border: 0; }
+    .stat-card.gold { background: var(--gold); color: var(--navy); border: 0; }
+    .stat-card.mint { background: var(--mint); color: #fff; border: 0; }
+    .stat-card b { display: block; font-size: 28px; font-weight: 800; line-height: 1.1; }
+    .stat-card span { font-size: 12.5px; opacity: 0.9; font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .contest-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .contest-card:hover { transform: translateY(-3px); border-color: var(--navy); }
+
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .row-start { display: flex; align-items: center; gap: 12px; }
+
+    /* Chips & Tags */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 15px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: var(--navy); }
+    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--sky-bg);
+      color: var(--sky-tx);
+      margin: 0 5px 5px 0;
+    }
+    .tag.mint { background: var(--mint-bg); color: var(--mint-tx); }
+    .tag.sun { background: var(--sun-bg); color: var(--sun-tx); }
+
+    .countdown {
+      text-align: right;
+      background: var(--surface-2);
+      padding: 6px 10px;
+      border-radius: 10px;
+      flex: none;
+    }
+    .countdown b { display: block; font-size: 15px; line-height: 1.1; }
+    .countdown small { font-size: 10.5px; color: var(--muted); }
+
+    /* Buttons & Forms */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 11px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--gold);
+      color: var(--navy);
+      transition: all 0.15s;
+    }
+    .btn:hover { background: var(--gold-hover); }
+    .btn.full { width: 100%; }
+    .btn.navy { background: var(--navy); color: #fff; }
+    .btn.navy:hover { background: var(--navy-hover); }
+    .btn.outline {
+      background: transparent;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn.outline:hover { border-color: var(--navy); }
+    .btn.mint { background: var(--mint); color: #fff; }
+    .btn.sm { padding: 7px 13px; font-size: 12px; border-radius: 9px; }
+
+    label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; }
+    input, select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      margin-bottom: 14px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--navy); }
+
+    /* Progress Meter */
+    .meter {
+      height: 10px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin: 10px 0 12px;
+    }
+    .meter > div {
+      height: 100%;
+      background: var(--mint);
+      transition: width 0.35s ease;
+    }
+
+    /* Role Slots */
+    .slot-card {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      background: var(--surface);
+      transition: all 0.2s;
+    }
+    .slot-card.filled {
+      border-style: solid;
+      border-color: var(--mint);
+      background: var(--mint-bg);
+    }
+
+    /* Checklist */
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: background 0.15s;
+    }
+    .check-item:last-child { border-bottom: 0; }
+    .check-item:hover { background: var(--surface-2); }
+    .check-item[data-auto="true"] { cursor: default; }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--muted);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      flex: none;
+    }
+    .check-item.done .check-box { background: var(--mint); border-color: var(--mint); }
+    .check-item.done .check-label { text-decoration: line-through; color: var(--muted); }
+
+    .auto-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--sun-bg);
+      color: var(--sun-tx);
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+
+    /* Discord Invite Box */
+    .discord-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 38, 0.58);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--navy);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(15, 37, 87, 0.32);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* Mobile Bottom Bar */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 6px 8px;
+      z-index: 40;
+      justify-content: space-around;
+    }
+    .mobile-bar button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .mobile-bar button.active { color: var(--navy); font-weight: 800; background: var(--surface-2); }
+    [data-theme="dark"] .mobile-bar button.active { color: var(--gold); }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .auth-wrapper { grid-template-columns: 1fr; }
+      .auth-hero { padding: 36px 24px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-area { margin-left: 0; padding-bottom: 72px; }
+      .topbar { padding: 12px 16px; }
+      .content { padding: 18px 16px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .mobile-bar { display: flex; }
+      .user-chip-info { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= AUTH / CAMPUS LOGIN ================= -->
+  <section class="auth-wrapper" id="authScreen">
+    <div class="auth-hero">
+      <div class="brand-row">
+        <div class="logo-box">
+          <svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 31 15 21 24 25 28 13 35 8M15 21 22 12 28 13" stroke="#E6B52C" stroke-width="2"/>
+            <g fill="#0F2557" stroke="#fff" stroke-width="1.8">
+              <circle cx="7" cy="31" r="2.4"/><circle cx="15" cy="21" r="2.4"/><circle cx="24" cy="25" r="2.4"/>
+              <circle cx="28" cy="13" r="2.4"/><circle cx="22" cy="12" r="2.4"/><circle cx="35" cy="8" r="2.4"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">REMARA Sync</div>
+          <div class="brand-sub">Universitas Pamulang · STACK 2026</div>
+        </div>
+      </div>
+
+      <div class="hero-copy">
+        <h1>Temukan Lomba &amp; Bangun Tim <span>Lintas Jurusan</span> Tanpa Ribet.</h1>
+        <p>Info lomba tidak lagi tercecer di grup chat. Cari kompetisi terverifikasi, lengkapi slot peran lintas fakultas, dan pantau checklist pendaftaran dalam satu dashboard kampus.</p>
+        <div class="hero-highlights">
+          <div class="hl-card"><b>20+</b><span>Lomba Aktif</span></div>
+          <div class="hl-card"><b>3 Slot</b><span>Cross-Major Matcher</span></div>
+          <div class="hl-card"><b>Auto</b><span>Verifikasi NIM &amp; Tim</span></div>
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:#9FB2DF;">
+        Verified Campus Ecosystem · Khusus mahasiswa aktif Universitas Pamulang.
+      </div>
+    </div>
+
+    <div class="auth-panel">
+      <div class="auth-card">
+        <h2>Campus Login</h2>
+        <p class="sub">Masuk menggunakan email mahasiswa atau NIM Universitas Pamulang.</p>
+
+        <form onsubmit="handleLogin(event)">
+          <label for="loginEmail">Student Email</label>
+          <input id="loginEmail" type="email" value="risqi.adi@student.unpam.ac.id" required />
+
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" value="••••••••••" required />
+
+          <button type="submit" class="btn full">Masuk ke Dashboard</button>
+        </form>
+
+        <button class="btn outline full" style="margin-top:10px" onclick="openNimModal()">
+          Daftar / Verifikasi NIM
+        </button>
+
+        <p style="font-size:12px; color:var(--muted); text-align:center; margin-top:16px;">
+          Semua data lomba &amp; kandidat pada versi ini adalah data simulasi prototipe.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MAIN WEB APPLICATION ================= -->
+  <div class="app-shell" id="appShell">
+
+    <!-- Sidebar (Desktop) -->
+    <aside class="sidebar">
+      <div class="brand-row">
+        <div class="logo-box">
+          <svg viewBox="0 0 40 40" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 31 15 21 24 25 28 13 35 8M15 21 22 12 28 13" stroke="#E6B52C" stroke-width="2"/>
+            <g fill="#0F2557" stroke="#fff" stroke-width="1.8">
+              <circle cx="7" cy="31" r="2.4"/><circle cx="15" cy="21" r="2.4"/><circle cx="24" cy="25" r="2.4"/>
+              <circle cx="28" cy="13" r="2.4"/><circle cx="22" cy="12" r="2.4"/><circle cx="35" cy="8" r="2.4"/>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" style="font-size:17px;">REMARA Sync</div>
+          <div class="brand-sub" style="color:var(--muted);">STACK 2026 Web App</div>
+        </div>
+      </div>
+
+      <div class="campus-pill">
+        <span>Universitas Pamulang</span>
+        <span class="dot" title="Verified Campus"></span>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-view="explore" onclick="switchView('explore')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Explore Hub
+        </button>
+        <button class="nav-btn" data-view="lobby" onclick="switchView('lobby')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Team Lobby
+          <span class="nav-badge" id="sideLobbyBadge">1/3</span>
+        </button>
+        <button class="nav-btn" data-view="checklist" onclick="switchView('checklist')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m9 12 2 2 4-4"/></svg>
+          Checklist
+          <span class="nav-badge" id="sideCheckBadge">20%</span>
+        </button>
+        <button class="nav-btn" data-view="mentoring" onclick="switchView('mentoring')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          Mentoring
+        </button>
+        <button class="nav-btn" data-view="profile" onclick="switchView('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-4 14.2-4 16 0"/></svg>
+          My Profile
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn outline sm full" onclick="resetDemo()">Reset Demo Data</button>
+        <button class="btn outline sm full" onclick="logout()">Keluar (Login Screen)</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="text" id="searchInput" placeholder="Cari lomba, kategori, atau jurusan..." oninput="handleSearch(this.value)" />
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" onclick="toggleTheme()" title="Ganti Tema Terang/Gelap" id="themeBtn">🌙</button>
+          <div class="user-chip" onclick="switchView('profile')">
+            <div class="avatar" id="topAvatar">R</div>
+            <div class="user-chip-info">
+              <b id="topName">Risqi Adi Saputra</b>
+              <span id="topMajor">Management · Semester 3</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="content">
+
+        <!-- VIEW 1: EXPLORE HUB -->
+        <section class="view active" id="view-explore">
+          <div class="page-head">
+            <div>
+              <h1 id="welcomeHeading">Halo, Risqi 👋</h1>
+              <p>Jelajahi kompetisi eksternal terverifikasi dan temukan partner lintas jurusan.</p>
+            </div>
+            <button class="btn navy" onclick="switchView('lobby')">Buka Team Lobby →</button>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card navy"><b>20</b><span>Open Contests</span></div>
+            <div class="stat-card gold"><b>6</b><span>Closing Soon</span></div>
+            <div class="stat-card mint"><b>3</b><span>Open Lobbies</span></div>
+            <div class="stat-card"><b id="statTeamPct">33%</b><span>Team Balance Aktif</span></div>
+          </div>
+
+          <div class="chips" id="categoryChips">
+            <button class="chip active" data-cat="All">All</button>
+            <button class="chip" data-cat="Business Plan">Business Plan</button>
+            <button class="chip" data-cat="Technology">Technology</button>
+            <button class="chip" data-cat="UI/UX">UI/UX</button>
+            <button class="chip" data-cat="Essay">Essay</button>
+          </div>
+
+          <div class="grid-3" id="contestGrid"></div>
+
+          <div class="card" style="margin-top:22px; background:var(--navy); color:#fff; border:0;">
+            <div class="row" style="flex-wrap:wrap;">
+              <div>
+                <h3 style="font-size:17px; margin-bottom:4px;">Butuh bimbingan dari mentor &amp; tim kompetisi?</h3>
+                <p style="font-size:13.5px; color:#C7D1EE;">Booking sesi mentoring via WhatsApp atau gabung grup Discord review pitch deck &amp; abstrak.</p>
+              </div>
+              <button class="btn" onclick="switchView('mentoring')">Buka Contest Mentoring</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TEAM LOBBY -->
+        <section class="view" id="view-lobby">
+          <div class="page-head">
+            <div>
+              <h1>Team Lobby &amp; Role-Slot Matcher</h1>
+              <p>Lomba aktif: <b id="lobbyContestName" style="color:var(--text);">National Business Plan Challenge 2027</b></p>
+            </div>
+            <div class="row-start">
+              <button class="btn outline" onclick="switchView('explore')">Ganti Lomba</button>
+              <button class="btn" onclick="switchView('checklist')">Lanjut ke Checklist →</button>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px;">
+            <div class="row">
+              <div>
+                <h3 style="font-size:16px;">Team Balance Indicator</h3>
+                <p style="font-size:13px; color:var(--muted);">Kombinasi lintas jurusan tanpa ranking tersembunyi—murni berdasarkan skill tag &amp; slot kosong.</p>
+              </div>
+              <b id="balanceText" style="font-size:18px; color:var(--mint);">1 / 3 roles (33%)</b>
+            </div>
+            <div class="meter"><div id="balanceBar" style="width:33%"></div></div>
+            <div>
+              <span class="tag mint">Management: Filled</span>
+              <span class="tag" id="tagComp">Computing: Open</span>
+              <span class="tag" id="tagDes">Design: Open</span>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <!-- Slot 1 -->
+            <div class="slot-card filled">
+              <div class="row" style="margin-bottom:10px;">
+                <span class="tag mint">Slot 1 · Lead</span>
+                <span class="tag mint">Filled ✓</span>
+              </div>
+              <h3 style="font-size:16px; margin-bottom:4px;">Business Strategist</h3>
+              <p style="font-size:13px; font-weight:600;" id="slotLeadName">Risqi Adi Saputra</p>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;" id="slotLeadMajor">Management · Semester 3</p>
+              <div>
+                <span class="tag">Business Model</span>
+                <span class="tag">Pitching</span>
+              </div>
+            </div>
+
+            <!-- Slot 2 -->
+            <div class="slot-card" id="slotCompCard">
+              <div class="row" style="margin-bottom:10px;">
+                <span class="tag">Slot 2 · Tech</span>
+                <span class="tag sun" id="slotCompStatus">Open</span>
+              </div>
+              <h3 style="font-size:16px; margin-bottom:4px;">Web Developer</h3>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="slotCompInfo">
+                Membutuhkan: HTML/JS, Python, atau REST API dari jurusan Informatika / SI.
+              </p>
+              <div id="slotCompAction">
+                <button class="btn full" onclick="openMatcherModal('comp')">Cari Kandidat (Match)</button>
+              </div>
+            </div>
+
+            <!-- Slot 3 -->
+            <div class="slot-card" id="slotDesCard">
+              <div class="row" style="margin-bottom:10px;">
+                <span class="tag">Slot 3 · Visual</span>
+                <span class="tag sun" id="slotDesStatus">Open</span>
+              </div>
+              <h3 style="font-size:16px; margin-bottom:4px;">Pitch Designer</h3>
+              <p style="font-size:13px; color:var(--muted); margin-bottom:14px;" id="slotDesInfo">
+                Membutuhkan: Figma, Canva, dan Visual Storytelling untuk pitch deck.
+              </p>
+              <div id="slotDesAction">
+                <button class="btn full" onclick="openMatcherModal('des')">Cari Kandidat (Match)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SUBMISSION CHECKLIST -->
+        <section class="view" id="view-checklist">
+          <div class="page-head">
+            <div>
+              <h1>Submission Checklist</h1>
+              <p>Lomba aktif: <b id="checkContestName" style="color:var(--text);">National Business Plan Challenge 2027</b></p>
+            </div>
+            <button class="btn outline" onclick="switchView('lobby')">← Kembali ke Lobby</button>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <div class="row">
+                <h3 style="font-size:16px;">Readiness Progress</h3>
+                <b id="checkProgressText" style="font-size:17px; color:var(--mint);">1 / 5 (20%)</b>
+              </div>
+              <div class="meter"><div id="checkProgressBar" style="width:20%"></div></div>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:16px;">
+                Item berlabel <span class="auto-pill" style="margin:0;">AUTO</span> terverifikasi otomatis oleh sistem. Item lain dapat dicentang manual oleh tim.
+              </p>
+
+              <div id="checklistItems"></div>
+
+              <div style="display:flex; gap:8px; margin-top:16px;">
+                <input type="text" id="newTaskInput" placeholder="Tambah tugas tim manual (mis: Cek format PDF)..." style="margin:0;" />
+                <button class="btn navy sm" onclick="addCustomTask()">+ Tambah</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:17px; margin-bottom:8px;">Finalisasi Pendaftaran</h3>
+              <p style="font-size:13.5px; color:var(--muted); margin-bottom:16px;">
+                Pastikan seluruh 3 slot peran di <b>Team Lobby</b> sudah terisi agar sistem dapat mengunci data tim dan mengirimkan formulir pendaftaran.
+              </p>
+              <div style="background:var(--surface-2); padding:14px; border-radius:12px; margin-bottom:16px; font-size:13px;">
+                <div class="row" style="margin-bottom:6px;"><span>Status NIM Ketua</span><b style="color:var(--mint);">Verified ✓</b></div>
+                <div class="row" style="margin-bottom:6px;"><span>Kelengkapan Tim</span><b id="summaryTeamStatus">1 / 3 Roles</b></div>
+                <div class="row"><span>Deadline Abstrak</span><b>12 Des 2026</b></div>
+              </div>
+              <button class="btn full" id="btnSubmitReg" onclick="submitRegistration()">Submit Registration</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CONTEST MENTORING -->
+        <section class="view" id="view-mentoring">
+          <div class="page-head">
+            <div>
+              <h1>Contest Mentoring</h1>
+              <p>Hubungi mentor REMARA Sync langsung via WhatsApp atau gabung grup Discord kampus.</p>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:20px;" id="mentorGrid"></div>
+
+          <div class="grid-2">
+            <div class="card" style="background:var(--navy); color:#fff; border:0;">
+              <span class="tag sun" style="margin-bottom:10px;">COMMUNITY</span>
+              <h3 style="font-size:19px; margin-bottom:6px;">Mentoring Group on Discord</h3>
+              <p style="font-size:13.5px; color:#CBD6F2; margin-bottom:12px;">
+                Q&amp;A mingguan, bedah abstrak, dan simulasi tanya-jawab juri bersama tim &amp; alumni kompetisi nasional.
+              </p>
+              <div class="discord-box">
+                <span id="discordLinkText" style="color:#FCD34D; font-weight:700; word-break:break-all;">discord.gg/remarasync2026</span>
+                <button class="btn sm outline" style="color:#fff; border-color:rgba(255,255,255,0.35); flex:none;" onclick="copyDiscordLink()">Copy</button>
+              </div>
+              <button class="btn" id="btnDiscord" onclick="toggleDiscord()">Join Discord Group</button>
+            </div>
+
+            <div class="card">
+              <span class="tag mint" style="margin-bottom:10px;">UPCOMING SESSION</span>
+              <h3 style="font-size:18px; margin-bottom:6px;">Pitch Deck &amp; Demo Review</h3>
+              <p style="font-size:13.5px; color:var(--muted); margin-bottom:14px;">
+                Sabtu, 5 Desember 2026 · 19.00 WIB · Online via Discord Stage
+              </p>
+              <p style="font-size:13px;">Bawa draft slide maksimal 10 halaman untuk mendapatkan feedback langsung sebelum pengumpulan.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: STUDENT PROFILE -->
+        <section class="view" id="view-profile">
+          <div class="page-head">
+            <div>
+              <h1>Student Profile</h1>
+              <p>Identitas akademik, skill tags, dan riwayat kompetisi kampus.</p>
+            </div>
+            <button class="btn navy" onclick="openEditProfileModal()">Edit Profile</button>
+          </div>
+
+          <div class="grid-2" style="align-items:start;">
+            <div class="card">
+              <div class="row-start" style="margin-bottom:18px;">
+                <div class="avatar lg" id="profAvatar">R</div>
+                <div>
+                  <h2 id="profName" style="font-size:21px;">Risqi Adi Saputra</h2>
+                  <p id="profMajor" style="color:var(--muted); font-size:14px;">Management · Semester 3</p>
+                  <span class="tag mint" style="margin-top:6px;">Verified · NIM <span id="profNim">251010501414</span></span>
+                </div>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:18px;">
+                <div class="stat-card navy"><b>4</b><span>Contests Joined</span></div>
+                <div class="stat-card gold"><b>2</b><span>Teams Formed</span></div>
+              </div>
+
+              <h3 style="font-size:14px; margin-bottom:8px;">Skill Tags</h3>
+              <div id="profSkills" style="margin-bottom:16px;"></div>
+
+              <h3 style="font-size:14px; margin-bottom:8px;">Looking For</h3>
+              <div>
+                <span class="tag sun">Web Developer (Informatics)</span>
+                <span class="tag sun">UI/UX Designer</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:16px; margin-bottom:14px;">Contest History</h3>
+              <div style="display:flex; flex-direction:column; gap:12px;">
+                <div style="padding:14px; border-radius:12px; background:var(--surface-2);">
+                  <div class="row">
+                    <b>STACK 2026 Hackathon (GDGoC ITB)</b>
+                    <span class="tag mint">Semifinalist</span>
+                  </div>
+                  <p style="font-size:12.5px; color:var(--muted); margin-top:4px;">Team Remara Sync · Smarter Campus &amp; Learning Track</p>
+                </div>
+                <div style="padding:14px; border-radius:12px; background:var(--surface-2);">
+                  <div class="row">
+                    <b>Business Case Challenge 2026</b>
+                    <span class="tag">Participant</span>
+                  </div>
+                  <p style="font-size:12.5px; color:var(--muted); margin-top:4px;">Business Strategist · National Level</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bar">
+      <button class="active" data-view="explore" onclick="switchView('explore')">Explore</button>
+      <button data-view="lobby" onclick="switchView('lobby')">Lobby</button>
+      <button data-view="checklist" onclick="switchView('checklist')">Checklist</button>
+      <button data-view="mentoring" onclick="switchView('mentoring')">Mentor</button>
+      <button data-view="profile" onclick="switchView('profile')">Profile</button>
+    </nav>
+  </div>
+
+  <!-- ================= MODAL ================= -->
+  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div class="toast" id="toast">
+    <span style="color:var(--gold);">●</span>
+    <span id="toastText">Berhasil</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EDIT LINK DISCORD & NOMOR WHATSAPP TIM KALIAN DI BAGIAN BAWAH INI
+    // =========================================================================
+    const DISCORD_INVITE_URL = "https://discord.gg/remarasync2026"; // Ganti dengan link invite Discord asli
+
+    const MENTORS = [
+      {
+        id: "risqi",
+        name: "Risqi Adi Saputra",
+        field: "Business Plan & Web Tech ·",
+        major: "Management, Sem 3",
+        wa: "6281563984444",           // Ganti nomor WA (format 628..., tanpa 0 atau +)
+        waDisplay: "+62 81563984444" // Tampilan nomor di kartu
+      },
+      {
+        id: "ara",
+        name: "ara",
+        field: "Business Strategy & Pitching ·",
+        major: "Management, Sem 3",
+        wa: "6285776226869",           // Ganti nomor WA
+        waDisplay: "+62 85776226869,"
+      },
+      {
+        id: "mita",
+        name: "mita",
+        field: "UI/UX & Pitch Deck Design ",
+        major: "Management, Sem 3",
+        wa: "6282339679487",           // Ganti nomor WA
+        waDisplay: "+62 82339679487"
+      }
+    ];
+
+    // ===== SAMPLE CONTESTS & CANDIDATES =====
+    const CONTESTS = [
+      { title: "National Business Plan Challenge 2027", cat: "Business Plan", days: 12, best: "Management · Accounting", lobbies: 2 },
+      { title: "Campus Hackathon Nusantara", cat: "Technology", days: 5, best: "Informatics · Info Systems", lobbies: 3 },
+      { title: "Product Design Sprint", cat: "UI/UX", days: 18, best: "Visual Comm · Informatics", lobbies: 1 },
+      { title: "National Scientific Essay Contest", cat: "Essay", days: 24, best: "All Faculties", lobbies: 1 },
+      { title: "Startup Pitch Arena", cat: "Business Plan", days: 3, best: "Management · Informatics", lobbies: 2 },
+      { title: "AI Innovation Challenge 2026", cat: "Technology", days: 9, best: "Informatics · Management", lobbies: 4 }
+    ];
+
+    const CANDIDATES = {
+      comp: [
+        { name: "Fajar Pratama", major: "Informatics · Sem 5", skills: ["HTML/JS", "Python", "REST API"], match: "96% match" },
+        { name: "Bagas Saputra", major: "Info Systems · Sem 3", skills: ["React", "Tailwind", "SQL"], match: "91% match" }
+      ],
+      des: [
+        { name: "Salsa Maharani", major: "Visual Comm · Sem 3", skills: ["Figma", "Pitch Deck", "Canva"], match: "95% match" },
+        { name: "Nadia Putri", major: "Management · Sem 3", skills: ["Canva", "Storytelling", "Slides"], match: "88% match" }
+      ]
+    };
+
+    const DEFAULT_STATE = {
+      loggedIn: false,
+      theme: "light",
+      view: "explore",
+      category: "All",
+      search: "",
+      activeContest: "National Business Plan Challenge 2027",
+      user: {
+        name: "Risqi Adi Saputra",
+        nim: "251010501414",
+        major: "Management · Semester 3",
+        skills: ["Business Model", "HTML/CSS/JS", "Pitching", "Canva"]
+      },
+      compMember: null,
+      desMember: null,
+      manualChecks: [
+        { id: "twibbon", text: "Twibbon link posted on Instagram", done: false },
+        { id: "abstract", text: "Abstract uploaded (deadline 12 Dec)", done: false }
+      ],
+      submitted: false,
+      bookedMentors: [],
+      discordJoined: false
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem("remara_sync_web_v2");
+        return saved ? { ...DEFAULT_STATE, ...JSON.parse(saved) } : structuredClone(DEFAULT_STATE);
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem("remara_sync_web_v2", JSON.stringify(state));
+    }
+
+    // ===== TOAST =====
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    // ===== AUTH =====
+    function handleLogin(e) {
+      e.preventDefault();
+      state.loggedIn = true;
+      saveState();
+      renderAppVisibility();
+      showToast("Login berhasil! Selamat datang di REMARA Sync.");
+    }
+
+    function logout() {
+      state.loggedIn = false;
+      saveState();
+      renderAppVisibility();
+    }
+
+    function openNimModal() {
+      openModal(`
+        <h2 style="font-size:20px; margin-bottom:6px;">Verifikasi NIM Kampus</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Pengecekan instan mahasiswa aktif Universitas Pamulang.</p>
+        <label>Nama Lengkap</label>
+        <input id="nimName" value="${state.user.name}" />
+        <label>Nomor Induk Mahasiswa (NIM)</label>
+        <input id="nimCode" value="${state.user.nim}" />
+        <label>Jurusan &amp; Semester</label>
+        <input id="nimMajor" value="${state.user.major}" />
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button class="btn full" onclick="completeNimReg()">Verifikasi &amp; Masuk</button>
+          <button class="btn outline" onclick="closeModal()">Batal</button>
+        </div>
+      `);
+    }
+
+    function completeNimReg() {
+      state.user.name = document.getElementById("nimName").value.trim() || state.user.name;
+      state.user.nim = document.getElementById("nimCode").value.trim() || state.user.nim;
+      state.user.major = document.getElementById("nimMajor").value.trim() || state.user.major;
+      state.loggedIn = true;
+      saveState();
+      closeModal();
+      renderAll();
+      showToast("NIM terverifikasi! Selamat datang, " + state.user.name.split(" ")[0]);
+    }
+
+    // ===== NAVIGATION & THEME =====
+    function switchView(viewName) {
+      state.view = viewName;
+      saveState();
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+
+      document.querySelectorAll(".nav-btn, .mobile-bar button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "light" ? "dark" : "light";
+      saveState();
+      applyTheme();
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "light" ? "🌙" : "☀️";
+    }
+
+    // ===== EXPLORE HUB =====
+    document.getElementById("categoryChips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      state.category = btn.dataset.cat;
+      document.querySelectorAll("#categoryChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderContests();
+    });
+
+    function handleSearch(val) {
+      state.search = val.toLowerCase();
+      if (state.view !== "explore") switchView("explore");
+      renderContests();
+    }
+
+    function renderContests() {
+      const grid = document.getElementById("contestGrid");
+      const filtered = CONTESTS.filter(c => {
+        const matchCat = state.category === "All" || c.cat === state.category;
+        const matchSearch = !state.search ||
+          c.title.toLowerCase().includes(state.search) ||
+          c.cat.toLowerCase().includes(state.search) ||
+          c.best.toLowerCase().includes(state.search);
+        return matchCat && matchSearch;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1; text-align:center; color:var(--muted);">Lomba tidak ditemukan. Coba kata kunci atau kategori lain.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(c => `
+        <article class="card contest-card">
+          <div>
+            <div class="row" style="align-items:flex-start; margin-bottom:10px;">
+              <div>
+                <span class="tag">${c.cat}</span>
+                <span class="tag sun">${c.lobbies} open lobbies</span>
+              </div>
+              <div class="countdown"><b>${c.days} d</b><small>left</small></div>
+            </div>
+            <h3 style="font-size:16px; margin-bottom:6px;">${c.title}</h3>
+            <p style="font-size:12.5px; color:var(--muted);">Cocok untuk: ${c.best}</p>
+          </div>
+          <button class="btn outline full" onclick="selectContest('${c.title.replace(/'/g, "\\'")}')">
+            Buka Team Lobby →
+          </button>
+        </article>
+      `).join("");
+    }
+
+    function selectContest(title) {
+      state.activeContest = title;
+      saveState();
+      renderLobby();
+      renderChecklist();
+      switchView("lobby");
+      showToast("Membuka lobby untuk " + title);
+    }
+
+    // ===== TEAM LOBBY =====
+    function renderLobby() {
+      document.getElementById("lobbyContestName").textContent = state.activeContest;
+      document.getElementById("slotLeadName").textContent = state.user.name;
+      document.getElementById("slotLeadMajor").textContent = state.user.major;
+
+      const filled = 1 + (state.compMember ? 1 : 0) + (state.desMember ? 1 : 0);
+      const pct = Math.round((filled / 3) * 100);
+
+      document.getElementById("balanceText").textContent = `${filled} / 3 roles (${pct}%)`;
+      document.getElementById("balanceBar").style.width = pct + "%";
+      document.getElementById("sideLobbyBadge").textContent = `${filled}/3`;
+      document.getElementById("statTeamPct").textContent = pct + "%";
+
+      // Computing Slot
+      const compCard = document.getElementById("slotCompCard");
+      const tagComp = document.getElementById("tagComp");
+      if (state.compMember) {
+        compCard.classList.add("filled");
+        document.getElementById("slotCompStatus").textContent = "Matched ✓";
+        document.getElementById("slotCompStatus").className = "tag mint";
+        document.getElementById("slotCompInfo").innerHTML = `<b style="color:var(--text)">${state.compMember.name}</b><br>${state.compMember.major}`;
+        document.getElementById("slotCompAction").innerHTML = `<button class="btn outline sm full" onclick="removeMember('comp')">Ganti Kandidat</button>`;
+        tagComp.textContent = "Computing: Filled";
+        tagComp.className = "tag mint";
+      } else {
+        compCard.classList.remove("filled");
+        document.getElementById("slotCompStatus").textContent = "Open";
+        document.getElementById("slotCompStatus").className = "tag sun";
+        document.getElementById("slotCompInfo").textContent = "Membutuhkan: HTML/JS, Python, atau REST API dari jurusan Informatika / SI.";
+        document.getElementById("slotCompAction").innerHTML = `<button class="btn full" onclick="openMatcherModal('comp')">Cari Kandidat (Match)</button>`;
+        tagComp.textContent = "Computing: Open";
+        tagComp.className = "tag";
+      }
+
+      // Design Slot
+      const desCard = document.getElementById("slotDesCard");
+      const tagDes = document.getElementById("tagDes");
+      if (state.desMember) {
+        desCard.classList.add("filled");
+        document.getElementById("slotDesStatus").textContent = "Matched ✓";
+        document.getElementById("slotDesStatus").className = "tag mint";
+        document.getElementById("slotDesInfo").innerHTML = `<b style="color:var(--text)">${state.desMember.name}</b><br>${state.desMember.major}`;
+        document.getElementById("slotDesAction").innerHTML = `<button class="btn outline sm full" onclick="removeMember('des')">Ganti Kandidat</button>`;
+        tagDes.textContent = "Design: Filled";
+        tagDes.className = "tag mint";
+      } else {
+        desCard.classList.remove("filled");
+        document.getElementById("slotDesStatus").textContent = "Open";
+        document.getElementById("slotDesStatus").className = "tag sun";
+        document.getElementById("slotDesInfo").textContent = "Membutuhkan: Figma, Canva, dan Visual Storytelling untuk pitch deck.";
+        document.getElementById("slotDesAction").innerHTML = `<button class="btn full" onclick="openMatcherModal('des')">Cari Kandidat (Match)</button>`;
+        tagDes.textContent = "Design: Open";
+        tagDes.className = "tag";
+      }
+    }
+
+    function openMatcherModal(role) {
+      const title = role === "comp" ? "Match Web Developer" : "Match Pitch Designer";
+      const list = CANDIDATES[role];
+      openModal(`
+        <h2 style="font-size:20px; margin-bottom:4px;">${title}</h2>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Mahasiswa terverifikasi dari jurusan lain yang tersedia untuk lomba ini.</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;">
+          ${list.map((p, idx) => `
+            <div style="border:1px solid var(--border); border-radius:14px; padding:14px;">
+              <div class="row">
+                <div>
+                  <b>${p.name}</b> <span class="tag mint">${p.match}</span>
+                  <div style="font-size:12.5px; color:var(--muted); margin:2px 0 8px;">${p.major}</div>
+                  ${p.skills.map(s => `<span class="tag">${s}</span>`).join("")}
+                </div>
+                <button class="btn sm" onclick="assignMember('${role}', ${idx})">Undang</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <button class="btn outline full" onclick="closeModal()">Tutup</button>
+      `);
+    }
+
+    function assignMember(role, idx) {
+      const person = CANDIDATES[role][idx];
+      if (role === "comp") state.compMember = person;
+      else state.desMember = person;
+      saveState();
+      closeModal();
+      renderLobby();
+      renderChecklist();
+      showToast(`${person.name} bergabung ke tim lintas jurusan!`);
+    }
+
+    function removeMember(role) {
+      if (role === "comp") state.compMember = null;
+      else state.desMember = null;
+      state.submitted = false;
+      saveState();
+      renderLobby();
+      renderChecklist();
+      showToast("Slot peran dibuka kembali.");
+    }
+
+    // ===== SUBMISSION CHECKLIST =====
+    function renderChecklist() {
+      document.getElementById("checkContestName").textContent = state.activeContest;
+      const filled = 1 + (state.compMember ? 1 : 0) + (state.desMember ? 1 : 0);
+      const teamComplete = filled === 3;
+      document.getElementById("summaryTeamStatus").textContent = `${filled} / 3 Roles`;
+
+      const items = [
+        { text: "Student ID (NIM) verified", auto: true, done: true },
+        { text: `Team complete (${filled}/3 cross-major roles)`, auto: true, done: teamComplete },
+        ...state.manualChecks.map(m => ({ ...m, auto: false })),
+        { text: "Registration form submitted", auto: true, done: state.submitted }
+      ];
+
+      const doneCount = items.filter(i => i.done).length;
+      const pct = Math.round((doneCount / items.length) * 100);
+
+      document.getElementById("checkProgressText").textContent = `${doneCount} / ${items.length} (${pct}%)`;
+      document.getElementById("checkProgressBar").style.width = pct + "%";
+      document.getElementById("sideCheckBadge").textContent = pct + "%";
+
+      document.getElementById("checklistItems").innerHTML = items.map(item => `
+        <div class="check-item ${item.done ? "done" : ""}" data-auto="${item.auto}" ${!item.auto ? `onclick="toggleManualTask('${item.id}')"` : ""}>
+          <div class="check-box">${item.done ? "✓" : ""}</div>
+          <div class="check-label" style="font-size:13.5px; flex:1;">
+            ${item.text}
+            ${item.auto ? `<span class="auto-pill">Auto</span>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      const btn = document.getElementById("btnSubmitReg");
+      if (state.submitted) {
+        btn.textContent = "Registration Submitted ✓";
+        btn.className = "btn mint full";
+      } else {
+        btn.textContent = "Submit Registration";
+        btn.className = "btn full";
+      }
+    }
+
+    function toggleManualTask(id) {
+      const task = state.manualChecks.find(t => t.id === id);
+      if (!task) return;
+      task.done = !task.done;
+      saveState();
+      renderChecklist();
+    }
+
+    function addCustomTask() {
+      const input = document.getElementById("newTaskInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.manualChecks.push({ id: "task_" + Date.now(), text, done: false });
+      input.value = "";
+      saveState();
+      renderChecklist();
+      showToast("Tugas baru ditambahkan ke checklist.");
+    }
+
+    function submitRegistration() {
+      const filled = 1 + (state.compMember ? 1 : 0) + (state.desMember ? 1 : 0);
+      if (filled < 3) {
+        showToast("Lengkapi 3 slot peran di Team Lobby terlebih dahulu!");
+        return;
+      }
+      state.submitted = true;
+      saveState();
+      renderChecklist();
+      showToast("Pendaftaran lomba berhasil dikirim secara otomatis!");
+    }
+
+    // ===== MENTORING (WHATSAPP & DISCORD) =====
+    function renderMentors() {
+      document.getElementById("mentorGrid").innerHTML = MENTORS.map(m => {
+        const booked = state.bookedMentors.includes(m.id);
+        return `
+          <div class="card">
+            <div class="row" style="margin-bottom:10px;">
+              <div class="avatar">${m.name.charAt(0)}</div>
+              <span class="tag">${m.major}</span>
+            </div>
+            <h3 style="font-size:16px;">${m.name}</h3>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:8px;">${m.field}</p>
+            <p style="font-size:12.5px; font-weight:700; color:var(--mint); margin-bottom:14px;">
+              WhatsApp: ${m.waDisplay}
+            </p>
+            <button class="btn ${booked ? "mint" : "outline"} full" onclick="bookMentor('${m.id}')">
+              ${booked ? "Booked · Chat WA Lagi ✓" : "Book & Chat WhatsApp"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      const linkEl = document.getElementById("discordLinkText");
+      if (linkEl) linkEl.textContent = DISCORD_INVITE_URL.replace(/^https?:\/\//, "");
+
+      const dBtn = document.getElementById("btnDiscord");
+      dBtn.textContent = state.discordJoined ? "Buka Discord Lagi ✓" : "Join Discord Group";
+      dBtn.className = state.discordJoined ? "btn mint" : "btn";
+    }
+
+    function bookMentor(id) {
+      const mentor = MENTORS.find(m => m.id === id);
+      if (!mentor) return;
+
+      if (!state.bookedMentors.includes(id)) {
+        state.bookedMentors.push(id);
+        saveState();
+        renderMentors();
+      }
+
+      const pesan = `Halo Kak ${mentor.name}, saya ${state.user.name} (${state.user.major}) dari REMARA Sync. Saya ingin booking sesi mentoring untuk lomba ${state.activeContest}.`;
+      const waUrl = `https://wa.me/${mentor.wa}?text=${encodeURIComponent(pesan)}`;
+      window.open(waUrl, "_blank");
+      showToast("Membuka WhatsApp " + mentor.name + "...");
+    }
+
+    function toggleDiscord() {
+      state.discordJoined = true;
+      saveState();
+      renderMentors();
+      window.open(DISCORD_INVITE_URL, "_blank");
+      showToast("Membuka grup Discord REMARA Sync...");
+    }
+
+    function copyDiscordLink() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(DISCORD_INVITE_URL)
+          .then(() => showToast("Link Discord berhasil disalin!"))
+          .catch(() => showToast("Link: " + DISCORD_INVITE_URL));
+      } else {
+        showToast("Link: " + DISCORD_INVITE_URL);
+      }
+    }
+
+    // ===== PROFILE =====
+    function renderProfile() {
+      const first = state.user.name.split(" ")[0];
+      const init = first.charAt(0).toUpperCase();
+
+      document.getElementById("welcomeHeading").textContent = `Halo, ${first} 👋`;
+      document.getElementById("topName").textContent = state.user.name;
+      document.getElementById("topMajor").textContent = state.user.major;
+      document.getElementById("topAvatar").textContent = init;
+
+      document.getElementById("profName").textContent = state.user.name;
+      document.getElementById("profMajor").textContent = state.user.major;
+      document.getElementById("profNim").textContent = state.user.nim;
+      document.getElementById("profAvatar").textContent = init;
+      document.getElementById("profSkills").innerHTML = state.user.skills
+        .map(s => `<span class="tag">${s}</span>`).join("");
+    }
+
+    function openEditProfileModal() {
+      openModal(`
+        <h2 style="font-size:20px; margin-bottom:14px;">Edit Student Profile</h2>
+        <label>Nama Lengkap</label>
+        <input id="edName" value="${state.user.name}" />
+        <label>Jurusan &amp; Semester</label>
+        <input id="edMajor" value="${state.user.major}" />
+        <label>Skill Tags (pisahkan dengan koma)</label>
+        <input id="edSkills" value="${state.user.skills.join(", ")}" />
+        <div style="display:flex; gap:10px; margin-top:6px;">
+          <button class="btn full" onclick="saveProfile()">Simpan Perubahan</button>
+          <button class="btn outline" onclick="closeModal()">Batal</button>
+        </div>
+      `);
+    }
+
+    function saveProfile() {
+      state.user.name = document.getElementById("edName").value.trim() || state.user.name;
+      state.user.major = document.getElementById("edMajor").value.trim() || state.user.major;
+      const rawSkills = document.getElementById("edSkills").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (rawSkills.length) state.user.skills = rawSkills;
+      saveState();
+      closeModal();
+      renderProfile();
+      renderLobby();
+      showToast("Profil mahasiswa diperbarui!");
+    }
+
+    // ===== MODAL & RESET =====
+    function openModal(html) {
+      document.getElementById("modalBox").innerHTML = html;
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modalBackdrop").classList.remove("open");
+    }
+
+    function resetDemo() {
+      localStorage.removeItem("remara_sync_web_v2");
+      state = structuredClone(DEFAULT_STATE);
+      state.loggedIn = true;
+      saveState();
+      renderAll();
+      switchView("explore");
+      showToast("Data demo berhasil di-reset!");
+    }
+
+    function renderAppVisibility() {
+      document.getElementById("authScreen").style.display = state.loggedIn ? "none" : "grid";
+      document.getElementById("appShell").classList.toggle("active", state.loggedIn);
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderAppVisibility();
+      renderProfile();
+      renderContests();
+      renderLobby();
+      renderChecklist();
+      renderMentors();
+      switchView(state.view);
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
